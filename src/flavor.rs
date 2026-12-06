@@ -2,9 +2,24 @@
 //! install (for example `World of Warcraft/_retail_`) and keeps its own
 //! `Interface/AddOns` directory, so addons are managed per flavor.
 
-/// A World of Warcraft game flavor.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Flavor {
+/// Declares the `Flavor` enum and `Flavor::ALL` from a single list of
+/// variant names, so a new flavor can never be missing from `ALL`.
+macro_rules! flavors {
+    ($($v:ident),* $(,)?) => {
+        /// A World of Warcraft game flavor.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum Flavor {
+            $($v),*
+        }
+
+        impl Flavor {
+            /// Every flavor, in declaration order.
+            pub const ALL: [Flavor; [$(Flavor::$v),*].len()] = [$(Flavor::$v),*];
+        }
+    };
+}
+
+flavors!(
     Retail,
     RetailPtr,
     Beta,
@@ -13,20 +28,9 @@ pub enum Flavor {
     ClassicEra,
     ClassicEraPtr,
     Anniversary,
-}
+);
 
 impl Flavor {
-    pub const ALL: [Flavor; 8] = [
-        Flavor::Retail,
-        Flavor::RetailPtr,
-        Flavor::Beta,
-        Flavor::Classic,
-        Flavor::ClassicPtr,
-        Flavor::ClassicEra,
-        Flavor::ClassicEraPtr,
-        Flavor::Anniversary,
-    ];
-
     /// Folder name of this flavor inside a WoW install directory.
     pub fn folder_name(self) -> &'static str {
         match self {

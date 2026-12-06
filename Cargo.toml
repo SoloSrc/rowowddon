@@ -1,0 +1,21 @@
+[package]
+name = "rowowddon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A lightweight, open source World of Warcraft addon manager."
+license = "MIT"
+repository = "https://github.com/SoloSrc/rowowddon"
+readme = "README.md"
+keywords = ["warcraft", "wow", "addons", "addon-manager"]
+categories = ["games"]
+
+[dependencies]
+
+[profile.release]
+# Favor a small, fast binary.
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

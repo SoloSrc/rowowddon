@@ -2,7 +2,7 @@
 name = "rowowddon"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "A lightweight, open source World of Warcraft addon manager."
 license = "MIT"
 repository = "https://github.com/SoloSrc/rowowddon"
@@ -11,6 +11,19 @@ keywords = ["warcraft", "wow", "addons", "addon-manager"]
 categories = ["games"]
 
 [dependencies]
+# Only the CPU renderer (tiny-skia): no GPU stack, smaller binary, less memory.
+iced = { version = "0.14", default-features = false, features = [
+    "tiny-skia",
+    "crisp",
+    "thread-pool",
+    "linux-theme-detection",
+    "x11",
+    "wayland",
+] }
+
+[dev-dependencies]
+# Headless simulator to test views without opening a window.
+iced_test = "0.14"
 
 [profile.release]
 # Favor a small, fast binary.

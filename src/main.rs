@@ -1,11 +1,8 @@
 //! Rowowddon: a lightweight World of Warcraft addon manager.
 
-use rowowddon::flavor::Flavor;
+// Hide the console window on Windows release builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-fn main() {
-    println!("Rowowddon {}", env!("CARGO_PKG_VERSION"));
-    println!("Supported flavors:");
-    for flavor in Flavor::ALL {
-        println!("  - {} ({})", flavor.display_name(), flavor.folder_name());
-    }
+fn main() -> iced::Result {
+    rowowddon::app::run()
 }

@@ -59,6 +59,19 @@ impl Flavor {
         }
     }
 
+    /// Suffixes of the `.toc` files this flavor's client looks for, best
+    /// first: the game type (e.g. `_Vanilla`), then its family (`_Mainline`
+    /// or `_Classic`). If none exists, the client loads `<Name>.toc`.
+    /// See <https://warcraft.wiki.gg/wiki/TOC_format>.
+    pub fn toc_suffixes(self) -> &'static [&'static str] {
+        match self {
+            Flavor::Retail | Flavor::RetailPtr | Flavor::Beta => &["_Standard", "_Mainline"],
+            Flavor::Classic | Flavor::ClassicPtr => &["_Mists", "_Classic"],
+            Flavor::ClassicEra | Flavor::ClassicEraPtr => &["_Vanilla", "_Classic"],
+            Flavor::Anniversary => &["_TBC", "_Classic"],
+        }
+    }
+
     /// Looks up a flavor by its folder name.
     pub fn from_folder_name(name: &str) -> Option<Flavor> {
         Flavor::ALL.into_iter().find(|f| f.folder_name() == name)

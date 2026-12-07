@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use crate::flavor::Flavor;
 use crate::install::Install;
-use crate::toc::Toc;
+use crate::toc::{self, Toc};
 
 /// An addon folder and the metadata of the `.toc` file the game loads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,6 +22,19 @@ pub struct Addon {
     pub toc_path: PathBuf,
     /// What that file says.
     pub toc: Toc,
+}
+
+impl Addon {
+    /// The name to show people: the `.toc` title without color codes or
+    /// icons, or the folder name when the title is missing or ends up empty.
+    pub fn title(&self) -> String {
+        self.toc
+            .title
+            .as_deref()
+            .map(toc::plain_text)
+            .filter(|title| !title.is_empty())
+            .unwrap_or_else(|| self.name.clone())
+    }
 }
 
 impl Install {
@@ -194,6 +207,21 @@ mod tests {
         );
         write(&tmp.0, "file", "");
         assert!(list_addons(&tmp.0.join("file"), Flavor::Retail).is_err());
+    }
+
+    #[test]
+    fn title_is_plain_or_falls_back_to_folder_name() {
+        let addon = |title: Option<&str>| Addon {
+            name: "DBM-Core".into(),
+            toc_path: PathBuf::new(),
+            toc: Toc {
+                title: title.map(String::from),
+                ..Toc::default()
+            },
+        };
+        assert_eq!(addon(Some("|cffff0000DBM|r Core")).title(), "DBM Core");
+        assert_eq!(addon(Some("|T icon.tga|t")).title(), "DBM-Core");
+        assert_eq!(addon(None).title(), "DBM-Core");
     }
 
     #[test]

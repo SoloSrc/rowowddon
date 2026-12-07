@@ -9,6 +9,7 @@
 //! Path lists are built by plain functions that take the drives or the home
 //! folder as arguments, so tests can point them at a temporary folder.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use crate::flavor::Flavor;
@@ -76,18 +77,23 @@ pub fn find_installs_in<I>(candidates: I) -> Vec<Install>
 where
     I: IntoIterator<Item = PathBuf>,
 {
-    let mut installs: Vec<Install> = Vec::new();
+    // `installs` keeps the order we found them in (stable for the UI and
+    // tests); `seen` answers "did we already find this folder?" quickly.
+    let mut installs = Vec::new();
+    let mut seen = HashSet::new();
     for candidate in candidates {
         let Some(install) = Install::at(&candidate) else {
             continue;
         };
         // `canonicalize` resolves symlinks and `..`, so equal folders compare
-        // equal even when they were spelled differently.
-        let key = install.root.canonicalize().ok();
-        let seen = installs
-            .iter()
-            .any(|other| other.root.canonicalize().ok() == key);
-        if !seen {
+        // equal even when they were spelled differently. If it fails, fall
+        // back to the path as given rather than treating all failures alike.
+        let key = install
+            .root
+            .canonicalize()
+            .unwrap_or_else(|_| install.root.clone());
+        // `insert` returns false when the key was already in the set.
+        if seen.insert(key) {
             installs.push(install);
         }
     }

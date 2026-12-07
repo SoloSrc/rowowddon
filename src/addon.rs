@@ -143,6 +143,28 @@ mod tests {
     }
 
     #[test]
+    fn forever_prefers_its_own_toc_then_mainline_then_plain() {
+        let tmp = TempDir::new("toc-forever");
+        let dir = tmp.0.join("Foo");
+        write(&dir, "Foo.toc", "");
+        let pick = |flavor| toc_file(&dir, "Foo", flavor).unwrap();
+        assert_eq!(pick(Flavor::Forever), dir.join("Foo.toc"));
+
+        write(&dir, "Foo_Classic.toc", "");
+        write(&dir, "Foo_Standard.toc", "");
+        assert_eq!(pick(Flavor::Forever), dir.join("Foo.toc"));
+
+        write(&dir, "Foo_Mainline.toc", "");
+        assert_eq!(pick(Flavor::Forever), dir.join("Foo_Mainline.toc"));
+
+        write(&dir, "Foo_Camelot.toc", "");
+        assert_eq!(pick(Flavor::Forever), dir.join("Foo_Camelot.toc"));
+
+        write(&dir, "Foo_Forever.toc", "");
+        assert_eq!(pick(Flavor::Forever), dir.join("Foo_Forever.toc"));
+    }
+
+    #[test]
     fn falls_back_to_plain_toc_ignoring_case() {
         let tmp = TempDir::new("toc-case");
         let dir = tmp.0.join("Foo");

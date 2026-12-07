@@ -16,7 +16,7 @@ Rowowddon aims to be the addon manager that stays out of your way:
 ## Planned features
 
 - [ ] Find World of Warcraft installs on any disk
-- [ ] Support every flavor separately (Retail, Classic, Classic Era, Anniversary, PTR, Beta), each with its own addon list
+- [ ] Support every flavor separately (Retail, Classic, Classic Era, Anniversary, Forever, PTR, Beta), each with its own addon list
 - [ ] Search for addons
 - [ ] Install addons
 - [ ] Update addons

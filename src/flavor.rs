@@ -28,6 +28,7 @@ flavors!(
     ClassicEra,
     ClassicEraPtr,
     Anniversary,
+    Forever,
 );
 
 impl Flavor {
@@ -42,6 +43,7 @@ impl Flavor {
             Flavor::ClassicEra => "_classic_era_",
             Flavor::ClassicEraPtr => "_classic_era_ptr_",
             Flavor::Anniversary => "_anniversary_",
+            Flavor::Forever => "_forever_",
         }
     }
 
@@ -56,6 +58,7 @@ impl Flavor {
             Flavor::ClassicEra => "Classic Era",
             Flavor::ClassicEraPtr => "Classic Era PTR",
             Flavor::Anniversary => "Classic Anniversary",
+            Flavor::Forever => "Forever",
         }
     }
 
@@ -69,6 +72,9 @@ impl Flavor {
             Flavor::Classic | Flavor::ClassicPtr => &["_Mists", "_Classic"],
             Flavor::ClassicEra | Flavor::ClassicEraPtr => &["_Vanilla", "_Classic"],
             Flavor::Anniversary => &["_TBC", "_Classic"],
+            // Forever's internal name is Camelot; the client reads both
+            // suffixes and falls back to the Mainline family.
+            Flavor::Forever => &["_Forever", "_Camelot", "_Mainline"],
         }
     }
 
@@ -92,5 +98,12 @@ mod tests {
     #[test]
     fn unknown_folder_is_none() {
         assert_eq!(Flavor::from_folder_name("Interface"), None);
+    }
+
+    #[test]
+    fn forever_is_a_mainline_flavor() {
+        assert_eq!(Flavor::from_folder_name("_forever_"), Some(Flavor::Forever));
+        assert_eq!(Flavor::Forever.display_name(), "Forever");
+        assert_eq!(Flavor::Forever.toc_suffixes().last(), Some(&"_Mainline"));
     }
 }
